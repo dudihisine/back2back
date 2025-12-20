@@ -27,13 +27,43 @@ If you have English and Hebrew layouts:
 
 Works with any layout combination: English ↔ Russian, English ↔ Arabic, French ↔ Hebrew, etc.
 
+## Tech Stack
+
+- **Language**: Swift
+- **Framework**: SwiftUI
+- **Platform**: macOS 13.0+
+- **Architecture**: Native macOS menu bar application
+- **Key Technologies**:
+  - Accessibility APIs for text manipulation
+  - Carbon HotKey API for global keyboard shortcuts
+  - Text Input Sources API for layout detection
+  - NSStatusBar for menu bar integration
+
 ## Installation
+
+### Requirements
+
+- macOS 13.0 or later
+- Xcode 14.0 or later (for building from source)
+- Multiple keyboard layouts configured in System Settings
 
 ### Building from Source
 
-1. Open `Back2Back.xcodeproj` in Xcode
-2. Build the project (`⌘B`)
-3. Run the app (`⌘R`)
+1. **Clone the repository**:
+   ```bash
+   git clone <repository-url>
+   cd Back2Back
+   ```
+
+2. **Open in Xcode**:
+   ```bash
+   open Back2Back.xcodeproj
+   ```
+
+3. **Build and run**:
+   - Select your target in Xcode
+   - Press `⌘B` to build
+   - Press `⌘R` to run
 
 ### First Run Setup
 
@@ -47,10 +77,54 @@ When you first run Back2Back, you'll need to grant it two permissions:
    - System Settings → Privacy & Security → Input Monitoring
    - Enable "Back2Back"
 
-## Requirements
+## Usage
 
-- macOS 13.0 or later
-- Multiple keyboard layouts configured in System Settings
+### Basic Usage
+
+1. Launch Back2Back (it will appear in your menu bar)
+2. Configure multiple keyboard layouts in System Settings if you haven't already
+3. Type text in the wrong layout
+4. Select the text you want to convert
+5. Press `⌘⇧L` to convert it to the correct layout
+
+### Advanced Features
+
+- **Layout Detection**: The app automatically detects which layout your selected text was typed in
+- **Bi-directional Conversion**: Works in both directions between any configured layouts
+- **Preserve Formatting**: Spaces, punctuation, and capitalization are maintained
+
+## Project Structure
+
+```
+Back2Back/
+├── Back2Back/
+│   ├── Back2BackApp.swift          # Main app entry point and SwiftUI app lifecycle
+│   ├── ContentView.swift           # Primary user interface (menu bar integration)
+│   ├── LayoutConverter.swift       # Core keyboard layout conversion logic
+│   ├── KeyboardShortcutManager.swift # Global keyboard shortcut handling
+│   ├── AccessibilityManager.swift  # Text selection and replacement via Accessibility APIs
+│   ├── Back2Back.entitlements     # App permissions and entitlements
+│   └── Info.plist                 # App configuration and metadata
+└── Back2Back.xcodeproj/           # Xcode project configuration
+```
+
+## Key Components
+
+### Core Classes
+
+- **Back2BackApp.swift**: Main application entry point using SwiftUI App protocol
+- **ContentView.swift**: Menu bar interface and app controls
+- **LayoutConverter.swift**: Handles the physical key mapping between different keyboard layouts
+- **KeyboardShortcutManager.swift**: Manages global keyboard shortcut registration and handling
+- **AccessibilityManager.swift**: Interfaces with macOS Accessibility APIs to read and modify selected text
+
+### How Layout Conversion Works
+
+1. **Text Selection**: AccessibilityManager captures currently selected text
+2. **Layout Detection**: LayoutConverter analyzes the text to determine source layout
+3. **Key Mapping**: Each character is mapped to its physical key position
+4. **Conversion**: Physical keys are mapped to target layout characters
+5. **Replacement**: AccessibilityManager replaces the selection with converted text
 
 ## Usage Tips
 
@@ -75,39 +149,55 @@ When you first run Back2Back, you'll need to grant it two permissions:
 - Try restarting the app
 - Make sure no other app is using the same shortcut
 
+## Development
+
+### Running Tests
+
+```bash
+# Run unit tests
+xcodebuild test -project Back2Back.xcodeproj -scheme Back2Back
+```
+
+### Debugging
+
+1. Enable debug logging in Xcode console
+2. Check Console.app for Back2Back logs
+3. Test with different layout combinations
+
+### Building for Distribution
+
+1. Archive the project in Xcode (`Product → Archive`)
+2. Export for distribution
+3. Sign with Developer ID for distribution outside App Store
+4. Notarize with Apple if distributing outside App Store
+
 ## Keyboard Shortcut
 
 The default shortcut is `⌘⇧L` (Command + Shift + L). This was chosen because:
 - It's easy to remember (L for "Layout")
 - It's not commonly used by other applications
-- It's comfortable to press with one hand
-
-## Privacy
-
-Back2Back:
-- Only reads text when you activate the keyboard shortcut
-- Does not store or transmit any text
-- Runs entirely locally on your Mac
-- Does not require internet connection
-
-## License
-
-MIT License - Feel free to modify and distribute
+- It's accessible with one hand on most keyboards
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit issues or pull requests.
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Make your changes
+4. Test thoroughly on different layout combinations
+5. Commit your changes (`git commit -m 'Add amazing feature'`)
+6. Push to the branch (`git push origin feature/amazing-feature`)
+7. Open a Pull Request
 
-## Technical Details
+## License
 
-The app uses:
-- Swift and SwiftUI for the interface
-- Carbon framework for keyboard layout detection
-- Accessibility API for text selection and replacement
-- Core Graphics events for keyboard shortcuts
+[Add your license information here]
 
-The conversion works by:
-1. Detecting all enabled keyboard layouts via `TISInputSource`
-2. Building character maps for each layout based on physical key positions
-3. Creating reverse lookups to find which key produces each character
-4. Mapping characters from source layout → key position → target layout
+## Support
+
+For questions, bug reports, or feature requests, please [add contact information or issue tracker link].
+
+## Acknowledgments
+
+- Built with SwiftUI and native macOS APIs
+- Inspired by the need for seamless multilingual typing
+- Thanks to the open source community for layout mapping resources
