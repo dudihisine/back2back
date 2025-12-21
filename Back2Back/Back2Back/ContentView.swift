@@ -1,53 +1,54 @@
+//
+//  ContentView.swift
+//  Back2Back
+//
+//  Created by Developer on [Date]
+//
+
 import SwiftUI
 
 struct ContentView: View {
+    @StateObject private var authManager = AuthenticationManager()
+    
     var body: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "keyboard")
-                .font(.system(size: 60))
-                .foregroundColor(.blue)
-            
-            Text("Back2Back")
-                .font(.largeTitle)
-                .fontWeight(.bold)
-            
-            Text("Keyboard Layout Converter")
-                .font(.headline)
-                .foregroundColor(.secondary)
-            
-            Divider()
-                .padding(.vertical)
-            
-            VStack(alignment: .leading, spacing: 10) {
-                Text("How to use:")
-                    .font(.headline)
-                
-                HStack(alignment: .top) {
-                    Text("1.")
-                    Text("Select text that was typed in the wrong keyboard layout")
-                }
-                
-                HStack(alignment: .top) {
-                    Text("2.")
-                    Text("Press ⌘⇧L (Command + Shift + L)")
-                }
-                
-                HStack(alignment: .top) {
-                    Text("3.")
-                    Text("The text will be converted to the correct layout")
-                }
+        Group {
+            if authManager.isAuthenticated {
+                MainAppView()
+                    .environmentObject(authManager)
+            } else {
+                LoginView()
+                    .environmentObject(authManager)
             }
-            .padding()
-            .background(Color.secondary.opacity(0.1))
-            .cornerRadius(10)
-            
-            Text("Works with any keyboard layouts configured on your Mac!")
-                .font(.caption)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
         }
-        .padding(30)
-        .frame(width: 400)
+        .animation(.easeInOut(duration: 0.3), value: authManager.isAuthenticated)
+    }
+}
+
+struct MainAppView: View {
+    @EnvironmentObject var authManager: AuthenticationManager
+    
+    var body: some View {
+        NavigationView {
+            VStack {
+                Text("Welcome to Back2Back!")
+                    .font(.title)
+                    .padding()
+                
+                Text("You have successfully logged in.")
+                    .foregroundColor(.secondary)
+                    .padding(.bottom, 30)
+                
+                Button("Sign Out") {
+                    authManager.logout()
+                }
+                .foregroundColor(.red)
+                
+                Spacer()
+            }
+            .navigationTitle("Back2Back")
+            .navigationBarTitleDisplayMode(.large)
+        }
+        .navigationViewStyle(StackNavigationViewStyle())
     }
 }
 
